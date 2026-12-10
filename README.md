@@ -12,7 +12,18 @@ PHP >= 8.3, Laravel 13, Composer, MySQL/MariaDB (XAMPP), Postman.
 ## Perhitungan provinsi
 Dua digit terakhir NIM = 98. Rumus tugas: (98 mod 38) + 1 = 23. Nomor 23 adalah Kalimantan Timur, kode wilayah 64.
 
-## Instalasi
+## Instalasi otomatis (Windows PowerShell)
+
+Setelah clone repository, buka PowerShell di folder project dan jalankan:
+
+```powershell
+Set-ExecutionPolicy -Scope Process Bypass
+.\\setup.ps1
+```
+
+Script memeriksa PHP >= 8.3 dan ekstensi `pdo_sqlite`, memasang dependency, membuat application key, menjalankan migration + seeder, memeriksa route, menjalankan feature test, lalu menyalakan server jika seluruh pemeriksaan lulus. Script menggunakan SQLite agar tidak perlu membuat database MySQL secara manual. File database lokal tidak masuk Git.
+
+## Instalasi manual
 1. Buat database MySQL bernama `webservice-laravel`.
 2. Jalankan:
 ```bash

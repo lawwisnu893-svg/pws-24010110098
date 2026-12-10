@@ -8,5 +8,7 @@
 /storage/*.key
 /.phpunit.cache
 .phpunit.result.cache
+/database/*.sqlite
+/database/*.sqlite-*
 .DS_Store
 Thumbs.db
