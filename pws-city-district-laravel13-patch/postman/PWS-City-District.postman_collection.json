@@ -1,0 +1,305 @@
+{
+  "info": {
+    "_postman_id": "d6d9e44a-3a9b-4f9e-8e9d-24010110098",
+    "name": "PWS City & District - 24010110098",
+    "description": "Koleksi pengujian REST API City dan District. Atur base_url ke server Laravel dan isi ID database aktual pada province_id, city_id, dan district_id. Semua request menggunakan Accept: application/json.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://127.0.0.1:8000/api",
+      "description": "Alamat dasar API Laravel."
+    },
+    {
+      "key": "province_id",
+      "value": "1",
+      "description": "ID primary key Province, bukan kode wilayah."
+    },
+    {
+      "key": "city_id",
+      "value": "1",
+      "description": "ID primary key City, bukan kode wilayah."
+    },
+    {
+      "key": "district_id",
+      "value": "1",
+      "description": "ID primary key District, bukan kode wilayah."
+    }
+  ],
+  "item": [
+    {
+      "name": "City - List",
+      "description": "GET daftar City. Hasil dipaginasi 10 data per halaman dan diurutkan berdasarkan code.",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/cities"
+        }
+      }
+    },
+    {
+      "name": "City - By Province",
+      "description": "GET daftar City yang dimiliki Province sesuai province_id.",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/provinces/{{province_id}}/cities"
+        }
+      }
+    },
+    {
+      "name": "City - Detail",
+      "description": "GET satu City beserta relasi Province induknya.",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/cities/{{city_id}}"
+        }
+      }
+    },
+    {
+      "name": "City - Create",
+      "description": "POST membuat City. province_id harus menunjuk Province aktif dan code harus unik.",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/cities"
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"province_id\": 1,\n  \"code\": \"64.99\",\n  \"name\": \"Kota Uji\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "City - Duplicate Code Validation",
+      "description": "POST menguji kode duplikat. Gunakan code yang sudah tersimpan agar hasil yang diharapkan HTTP 422.",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/cities"
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"province_id\": 1,\n  \"code\": \"64.71\",\n  \"name\": \"Duplikat\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "City - Patch",
+      "description": "PATCH mengubah sebagian field City. Contoh hanya mengubah name.",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/cities/{{city_id}}"
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Nama City Diperbarui\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "City - Delete",
+      "description": "Soft delete City. Akan ditolak HTTP 409 jika City masih memiliki District.",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/cities/{{city_id}}"
+        }
+      }
+    },
+    {
+      "name": "District - List",
+      "description": "GET daftar District dengan pagination 10 data per halaman dan urutan code.",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/districts"
+        }
+      }
+    },
+    {
+      "name": "District - By City",
+      "description": "GET daftar District yang berada di bawah City sesuai city_id.",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/cities/{{city_id}}/districts"
+        }
+      }
+    },
+    {
+      "name": "District - Detail",
+      "description": "GET satu District beserta City induknya.",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/districts/{{district_id}}"
+        }
+      }
+    },
+    {
+      "name": "District - Create",
+      "description": "POST membuat District. city_id harus menunjuk City aktif dan code harus unik.",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/districts"
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"city_id\": 1,\n  \"code\": \"64.71.99\",\n  \"name\": \"Kecamatan Uji\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "District - Patch",
+      "description": "PATCH mengubah sebagian field District. Contoh hanya mengubah name.",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/districts/{{district_id}}"
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Nama Kecamatan Diperbarui\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "District - Delete",
+      "description": "Soft delete District. Respons sukses yang diharapkan adalah HTTP 204.",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/districts/{{district_id}}"
+        }
+      }
+    }
+  ]
+}
