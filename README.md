@@ -1,71 +1,68 @@
-# REST API Wilayah — City & District
-
-**Mata kuliah:** Pemrograman Web Service  
+# PWS Web Service — Laravel 13
 **Nama:** Muh. Wisnu Ali Akbar  
 **NIM:** 24010110098  
 **Kelas:** B  
-**Framework:** Laravel 13  
-**Provinsi tugas:** Kalimantan Timur (kode wilayah Kemendagri 64)
+**Mata kuliah:** Pemrograman Web Service
 
-## Tujuan
+Project ini dibangun sebagai fondasi mandiri Laravel 13 mengikuti alur Modul Pertemuan 10 (CRUD Province), lalu diperluas dengan City dan District.
 
-Membangun REST API untuk dua tabel yang saling berelasi pada project praktikum Laravel yang sudah memiliki modul Province:
-
-**Province → City → District**
-
-Tugas 1 membuat tabel `cities`, CitySeeder, dan CRUD `/api/cities`. Tugas 2 membuat tabel `districts`, DistrictSeeder, dan CRUD `/api/districts`.
+## Teknologi
+PHP >= 8.3, Laravel 13, Composer, MySQL/MariaDB (XAMPP), Postman.
 
 ## Perhitungan provinsi
+Dua digit terakhir NIM = 98. Rumus tugas: (98 mod 38) + 1 = 23. Nomor 23 adalah Kalimantan Timur, kode wilayah 64.
 
-Dua digit terakhir NIM adalah 98. Perhitungan nomor provinsi: `(98 mod 38) + 1 = 22 + 1 = 23`. Nomor 23 pada daftar tugas adalah Kalimantan Timur, dengan kode wilayah 64.
+## Instalasi
+1. Buat database MySQL bernama `webservice-laravel`.
+2. Jalankan:
+```bash
+composer install
+copy .env.example .env
+php artisan key:generate
+```
+Pada Linux/macOS, gunakan `cp .env.example .env`.
+3. Atur koneksi DB pada `.env`, kemudian:
+```bash
+php artisan migrate
+php artisan db:seed
+php artisan route:list --path=api
+php artisan serve
+```
+Jangan commit `.env` atau folder `vendor`.
 
-## Source code
-
-Folder [pws-city-district-laravel13-patch](pws-city-district-laravel13-patch/) berisi source code City dan District:
-- Model `City` dan `District` menggunakan `#[Fillable]`, `SoftDeletes`, dan relasi Eloquent.
-- Migration untuk tabel `cities` dan `districts`.
-- `CitySeeder` berisi minimal empat kabupaten/kota Kalimantan Timur.
-- `DistrictSeeder` berisi minimal delapan kecamatan, dua untuk setiap City.
-- Form Request untuk validasi POST, PUT, dan PATCH.
-- API Resource untuk format JSON dan relasi induk.
-- Controller untuk CRUD, pagination, urutan kode, dan route bertingkat.
-- Feature test dan Postman collection.
+## Data awal
+Province Kalimantan Timur (KALTIM), empat City (Kabupaten Paser, Kota Balikpapan, Kota Samarinda, Kota Bontang), dan delapan District. Seeder memakai updateOrCreate agar idempotent.
 
 ## Endpoint
-
-Semua endpoint menggunakan prefix `/api` dan header `Accept: application/json`.
-
 | Method | Endpoint | Kegunaan |
 |---|---|---|
-| GET | `/api/cities` | Daftar City, pagination 10, urut kode |
-| GET | `/api/provinces/{province}/cities` | Daftar City per Province |
-| GET | `/api/cities/{city}` | Detail City beserta Province |
-| POST | `/api/cities` | Membuat City |
-| PUT/PATCH | `/api/cities/{city}` | Memperbarui City |
-| DELETE | `/api/cities/{city}` | Soft delete; 409 jika masih punya District |
-| GET | `/api/districts` | Daftar District, pagination 10, urut kode |
-| GET | `/api/cities/{city}/districts` | Daftar District per City |
-| GET | `/api/districts/{district}` | Detail District beserta City |
-| POST | `/api/districts` | Membuat District |
-| PUT/PATCH | `/api/districts/{district}` | Memperbarui District |
-| DELETE | `/api/districts/{district}` | Soft delete |
+| GET/POST | /api/provinces | Daftar / tambah Province |
+| GET/PUT/PATCH/DELETE | /api/provinces/{province} | Detail, ubah, hapus Province |
+| GET | /api/provinces/{province}/cities | City berdasarkan Province |
+| GET/POST | /api/cities | Daftar / tambah City |
+| GET/PUT/PATCH/DELETE | /api/cities/{city} | Detail, ubah, hapus City |
+| GET | /api/cities/{city}/districts | District berdasarkan City |
+| GET/POST | /api/districts | Daftar / tambah District |
+| GET/PUT/PATCH/DELETE | /api/districts/{district} | Detail, ubah, hapus District |
 
-## Cara mengintegrasikan
+Semua list dipaginasi 10 data per halaman; City dan District diurutkan berdasarkan code. Gunakan header `Accept: application/json`.
 
-Ini adalah patch, bukan project Laravel lengkap. Tugas meminta memakai project praktikum yang sama; jangan membuat project baru. Gabungkan file patch ke project Laravel 13 yang sudah ada. Khususnya:
-1. Tambahkan relasi `cities()` pada model Province.
-2. Tambahkan Province Kalimantan Timur berkode `KALTIM` pada ProvinceSeeder.
-3. Ubah `ProvinceController::destroy()` agar mengembalikan 409 jika Province masih punya City.
-4. Gabungkan route dari `routes/api-additions.php` ke `routes/api.php`.
-5. Panggil ProvinceSeeder, CitySeeder, dan DistrictSeeder secara berurutan pada DatabaseSeeder.
-6. Pertahankan konfigurasi JSON 404 dari Pertemuan 10.
+## Contoh body
+City: `{"province_id":1,"code":"64.99","name":"Kota Uji"}`  
+District: `{"city_id":1,"code":"64.99.99","name":"Kecamatan Uji"}`
 
-Lihat [PENJELASAN-KODE.md](pws-city-district-laravel13-patch/PENJELASAN-KODE.md) dan [PROVINCE-INTEGRATION.md](pws-city-district-laravel13-patch/PROVINCE-INTEGRATION.md).
+PUT wajib mengirim semua field; PATCH boleh sebagian. Nama City unik dalam Province yang sama, nama District unik dalam City yang sama. Foreign key harus menunjuk parent aktif.
 
-## Pengujian
+## Status HTTP
+200 berhasil membaca/memperbarui; 201 berhasil membuat; 204 berhasil menghapus; 404 data/endpoint tidak ditemukan; 409 parent masih memiliki child; 422 validasi gagal; 405 method tidak didukung.
 
-Pada project utama, jalankan `php artisan route:list --path=api`, `php artisan migrate`, `php artisan db:seed`, dan `php artisan test`. Uji request di Postman sesuai koleksi yang disediakan.
+Format 404: `{"message":"Data not found."}` untuk model tidak ada dan `{"message":"Endpoint not found."}` untuk URL tidak dikenal. Validasi Laravel mengembalikan `message` dan `errors`.
 
-Jangan jalankan `migrate:fresh` pada database yang berisi data penting. Sintaks source patch telah diperiksa sebelumnya; integrasi database dan pengujian Laravel harus diverifikasi pada project utama.
+## Testing
+```bash
+php artisan test
+```
+Test disiapkan menggunakan SQLite in-memory. Status lulus/gagal hanya boleh dinyatakan setelah perintah dijalankan di lingkungan dengan dependensi terpasang.
 
-**Author:** Muh. Wisnu Ali Akbar — **NIM:** 24010110098 — **Kelas:** B
+## Catatan status
+Source project sudah disusun di repository. Composer install, migration, seeder, route:list, dan automated test belum dijalankan di runtime ini; bagian tersebut berstatus NOT VERIFIED.
