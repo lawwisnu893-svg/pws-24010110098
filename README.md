@@ -58,6 +58,10 @@ PUT wajib mengirim semua field; PATCH boleh sebagian. Nama City unik dalam Provi
 
 Format 404: `{"message":"Data not found."}` untuk model tidak ada dan `{"message":"Endpoint not found."}` untuk URL tidak dikenal. Validasi Laravel mengembalikan `message` dan `errors`.
 
+## Continuous Integration
+
+GitHub Actions menjalankan `composer validate`, instalasi dependency, dan `php artisan test` pada setiap push ke `main` serta pull request. Lihat tab **Actions** untuk hasil eksekusi terbaru.
+
 ## Testing
 ```bash
 php artisan test
