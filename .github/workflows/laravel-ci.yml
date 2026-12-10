@@ -23,8 +23,20 @@ jobs:
       - name: Validate Composer configuration
         run: composer validate
 
+      - name: Prepare environment
+        run: cp .env.example .env
+
       - name: Install dependencies
         run: composer install --no-interaction --prefer-dist --no-progress
 
+      - name: Generate application key
+        run: php artisan key:generate --force
+
+      - name: Run migrations and seeders
+        run: php artisan migrate:fresh --seed --force
+
+      - name: Verify API routes
+        run: php artisan route:list --path=api
+
       - name: Run feature tests
-        run: php artisan test
+        run: php artisan test --display-warnings
