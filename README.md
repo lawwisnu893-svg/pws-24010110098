@@ -71,7 +71,7 @@ Format 404: `{"message":"Data not found."}` untuk model tidak ada dan `{"message
 
 ## Continuous Integration
 
-GitHub Actions menjalankan `composer validate`, instalasi dependency, dan `php artisan test` pada setiap push ke `main` serta pull request. Lihat tab **Actions** untuk hasil eksekusi terbaru.
+GitHub Actions menjalankan `composer validate`, instalasi dependency, migration dan seeder, pemeriksaan API routes, serta feature tests. Lihat tab **Actions** untuk hasil eksekusi terbaru.
 
 ## Testing
 ```bash
@@ -80,4 +80,11 @@ php artisan test
 Test disiapkan menggunakan SQLite in-memory. Status lulus/gagal hanya boleh dinyatakan setelah perintah dijalankan di lingkungan dengan dependensi terpasang.
 
 ## Catatan status
-Source project sudah disusun di repository. Composer install, migration, seeder, route:list, dan automated test belum dijalankan di runtime ini; bagian tersebut berstatus NOT VERIFIED.
+
+**VERIFIED — GitHub Actions CI:** Commit `45e8eab1580adb6717a5e6d872d614f72dec1980` berhasil menjalankan workflow **Laravel CI** (Run #6). Composer validation, instalasi dependency, migration, seeder, pemeriksaan API routes, dan automated feature tests selesai dengan status **SUCCESS**. Hasil pengujian: **5 feature tests passed, 49 assertions** pada lingkungan GitHub Actions (Ubuntu, PHP 8.3, SQLite in-memory).
+
+Bukti:
+- [GitHub Actions Run #6](https://github.com/lawwisnu893-svg/pws-24010110098/actions/runs/48615744052)
+- [Commit CI terbaru](https://github.com/lawwisnu893-svg/pws-24010110098/commit/45e8eab1580adb6717a5e6d872d614f72dec1980)
+
+**NOT VERIFIED — Komputer lokal:** Eksekusi instalasi, migration, seeder, route check, dan pengujian langsung di komputer lokal, serta pengujian manual melalui Postman, masih perlu dilakukan dan diverifikasi pada perangkat pengguna.
